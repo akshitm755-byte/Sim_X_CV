@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Road Analyzer – Processing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #151c2e;
+            color: #e5e9f2;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+        }
+        .topbar {
+            background: #1a253a;
+            padding: 1.1rem 2rem 1.1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #232d45;
+        }
+        .topbar .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            font-weight: bold;
+            font-size: 1.35rem;
+            color: #fff;
+        }
+        .topbar .brand .icon {
+            background: #232d45;
+            border-radius: 10px;
+            padding: 7px;
+            height: 2.2rem;
+            width: 2.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .topbar .nav {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+        .topbar .nav a {
+            color: #a2c0fa;
+            font-weight: 500;
+            text-decoration: none;
+            padding: 0.3rem 1.1rem;
+            border-radius: 7px;
+            transition: background 0.15s, color 0.15s;
+        }
+        .topbar .nav a.active {
+            background: #2138ff;
+            color: #fff;
+            box-shadow: 0 0 7px #1e45ff99;
+        }
+        .topbar .nav .success {
+            color: #41df7a !important;
+            font-size: 1.1rem;
+            margin-left: 0.3rem;
+        }
+        .topbar .nav .icon {
+            font-size: 1.1rem;
+        }
+        .container-process {
+            max-width: 850px;
+            margin: 2.5rem auto;
+        }
+        .section-card {
+            background: #1a253a;
+            border-radius: 16px;
+            box-shadow: 0 2px 16px 0 #000a;
+            padding: 2.2rem 2.2rem 1.7rem 2.2rem;
+            margin-bottom: 2.5rem;
+            border: 1.5px solid #232d45;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+        .section-subtitle {
+            color: #7fb6ff;
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-bottom: 2.2rem;
+        }
+        /* File Card */
+        .file-card {
+            display: flex;
+            align-items: center;
+            background: #21293c;
+            border-radius: 13px;
+            padding: 1.2rem 1rem;
+            gap: 1.5rem;
+            margin-bottom: 0.7rem;
+            border: 1.5px solid #232d45;
+            box-shadow: 0 0 8px 0 #1e45ff22;
+        }
+        .file-thumb {
+            width: 60px;
+            height: 45px;
+            background: #232d45;
+            border-radius: 7px;
+            object-fit: cover;
+            object-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .file-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .file-info .filename {
+            font-size: 1.13rem;
+            font-weight: 600;
+            color: #7fb6ff;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .file-info .meta {
+            color: #b9bed5;
+            font-size: 0.95rem;
+            display: flex;
+            gap: 1.1rem;
+            align-items: center;
+        }
+        .file-info .meta .dot {
+            font-size: 0.8rem;
+            color: #3d5b87;
+        }
+        .file-info .upload-status {
+            color: #41df7a;
+            font-size: 1.05rem;
+        }
+        .file-status {
+            margin-left: 1.2rem;
+        }
+        .file-status .processing {
+            background: #232d45;
+            color: #ffa94d;
+            border-radius: 8px;
+            padding: 0.25rem 1rem;
+            font-size: 1.04rem;
+            font-weight: 600;
+            border: 1.5px solid #ffa94d77;
+        }
+        /* Progress Card */
+        .progress-title {
+            color: #7fb6ff;
+            font-size: 1.23rem;
+            font-weight: 600;
+            margin-bottom: 0.15rem;
+            letter-spacing: 0.3px;
+        }
+        .progress-subtitle {
+            color: #b9bed5;
+            font-size: 1.03rem;
+            margin-bottom: 1.3rem;
+        }
+        .progress-bar-outer {
+            background: #232d45;
+            border-radius: 9px;
+            height: 2.2rem;
+            position: relative;
+            margin-bottom: 0.8rem;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #ffa94d 55%, #7fb6ff 100%);
+            border-radius: 9px;
+            position: absolute;
+            left: 0; top: 0;
+            transition: width 0.4s cubic-bezier(.4,2,.6,1);
+            box-shadow: 0 0 12px #ffa94d44;
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            color: #232d45;
+            font-size: 1.12rem;
+        }
+        .progress-bar-ball {
+            width: 2.1rem;
+            height: 2.1rem;
+            background: #ffa94d;
+            border: 4px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px #ffa94d77, 0 0px 0 #fff;
+            position: absolute;
+            right: -1rem; top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.02rem;
+            color: #b9bed5;
+            margin-bottom: 1.2rem;
+        }
+        .progress-percent {
+            color: #3576ff;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+            text-align: right;
+        }
+        .progress-complete-label {
+            color: #b9bed5;
+            font-size: 1.09rem;
+            font-weight: 500;
+        }
+        .progress-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.7rem;
+        }
+        .progress-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        .progress-meta .meta-label {
+            color: #b9bed5;
+            font-size: 1.03rem;
+            margin-bottom: 0.15rem;
+        }
+        .progress-meta .meta-value {
+            color: #fff;
+            font-size: 1.3rem;
+            font-family: 'Fira Mono', 'Consolas', monospace;
+            font-weight: 700;
+        }
+        .progress-meta .meta-value.speed {
+            color: #41df7a;
+            font-size: 1.3rem;
+            font-family: 'Fira Mono', 'Consolas', monospace;
+            font-weight: 700;
+        }
+        @media (max-width: 900px) {
+            .container-process { padding: 0 0.5rem; }
+            .section-card { padding: 1.2rem 0.8rem 1.2rem 0.8rem; }
+            .progress-meta-row { flex-direction: column; gap: 1rem;}
+        }
+    </style>
+</head>
+<body>
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="brand">
+            <span class="icon" style="background:#222">
+                <!-- You can replace with your logo SVG if desired -->
+                <svg width="24" height="24" viewBox="0 0 841.9 841.9"><circle cx="420.95" cy="420.95" r="420.95" fill="#222"/><g><ellipse rx="300" ry="115" cx="420.9" cy="420.9" fill="none" stroke="#61dafb" stroke-width="30"/><ellipse rx="300" ry="115" cx="420.9" cy="420.9" fill="none" stroke="#61dafb" stroke-width="30" transform="rotate(60 420.9 420.9)"/><ellipse rx="300" ry="115" cx="420.9" cy="420.9" fill="none" stroke="#61dafb" stroke-width="30" transform="rotate(120 420.9 420.9)"/><circle cx="420.9" cy="420.9" r="65" fill="#61dafb"/></g></svg>
+            </span>
+            <span>
+                Smart Road Analyzer
+                <span style="display:block;font-size:0.96rem; font-weight:400; color:#7fb6ff; letter-spacing:1px;">Detect. Track. Simulate.</span>
+            </span>
+        </div>
+        <div class="nav">
+            <a href="#" style="color:#41df7a;">&#8679; Upload Video <span class="success">&#10003;</span></a>
+            <a href="#" class="active">&#8766; Processing</a>
+            <a href="#" style="color:#a2c0fa;">&#128202; View Results</a>
+        </div>
+    </div>
+    <!-- Main -->
+    <div class="container-process">
+        <div class="section-card mb-4">
+            <div class="section-title">Processing Status</div>
+            <div class="section-subtitle">Preparing video frames for analysis</div>
+            <!-- File Card -->
+            <div class="file-card">
+                <div class="file-thumb">
+                    <!-- Replace with actual video thumbnail if available -->
+                    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80" alt="thumb" style="width:100%;height:100%;object-fit:cover;">
+                </div>
+                <div class="file-info">
+                    <span class="filename">
+                        <span style="font-size:1.25rem;color:#7fb6ff;">&#128196;</span>
+                        {{ filename or "highway_traffic_analysis.mp4" }}
+                    </span>
+                    <span class="meta">
+                        <span>{{ filesize or "64 MB" }}</span>
+                        <span class="dot">&#8226;</span>
+                        <span>Uploaded {{ uploaded_at or "Sep 16, 10:30 AM" }}</span>
+                        <span class="dot">&#8226;</span>
+                        <span class="upload-status">&#10003; Upload Complete</span>
+                    </span>
+                </div>
+                <div class="file-status">
+                    <span class="processing">&#8766; Processing</span>
+                </div>
+            </div>
+        </div>
+        <!-- Progress Card -->
+        <div class="section-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="progress-title">&#8679; Video Analysis in Progress</span>
+                <span>
+                    <span id="progress-percent" class="progress-percent" style="font-size:1.35rem;">0%</span>
+                    <span class="progress-complete-label">Complete</span>
+                </span>
+            </div>
+            <div class="progress-subtitle">Preparing video frames for analysis</div>
+            <div class="progress-bar-outer" id="progress-bar-outer">
+                <div id="progress-bar-inner" class="progress-bar-inner" style="width:0%;">
+                    <span class="progress-bar-ball" id="progress-bar-ball"></span>
+                </div>
+            </div>
+            <div class="progress-labels">
+                <span>0%</span>
+                <span>25%</span>
+                <span>50%</span>
+                <span>75%</span>
+                <span>100%</span>
+            </div>
+            <!-- Progress meta -->
+            <div class="progress-meta-row">
+                <div class="progress-meta">
+                    <span class="meta-label">&#9201; Elapsed Time</span>
+                    <span class="meta-value" id="elapsed-time">0:00</span>
+                </div>
+                <div class="progress-meta">
+                    <span class="meta-label">&#9200; Estimated Remaining</span>
+                    <span class="meta-value" id="est-remaining">0:00</span>
+                </div>
+                <div class="progress-meta">
+                    <span class="meta-label">&#9889; Processing Speed</span>
+                    <span class="meta-value speed" id="proc-speed">0.0%/min</span>
+         </div>
+    <!-- Download JSON Button Section -->
+    <div style="text-align:center; margin-bottom:2.5rem;">
+        <a
+            href="road_data.json"
+            download="road_data.json"
+            class="btn btn-primary"
+            style="font-size:1.13rem; padding:0.7rem 2.1rem; background:#2138ff; border:none; border-radius:9px; box-shadow:0 3px 12px #1e45ff55;"
+        >
+            &#128190; Download JSON file
+        </a>
+    </div>
+    <!-- Bootstrap JS (optional) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- ...existing scripts below... -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bootstrap JS (optional) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Progress Simulation Script -->
+
+    <script>
+        // Simulate progress bar, elapsed, estimated remaining, and speed
+        let percent = 0;
+        let elapsed = 0; // seconds
+        let total = 240; // 4 minutes for demo
+        let interval = setInterval(() => {
+            if (percent >= 100) {
+                percent = 100;
+                clearInterval(interval);
+            } else {
+                percent += Math.random() * 2 + 1; // 1-3% increments
+                if (percent > 100) percent = 100;
+            }
+            elapsed += 1;
+            // Update bar
+            document.getElementById('progress-bar-inner').style.width = percent + '%';
+            // Move the ball to the end of the bar
+            let barWidth = document.getElementById('progress-bar-outer').offsetWidth - 33;
+            document.getElementById('progress-bar-ball').style.right = (barWidth * (1 - percent / 100)) + 'px';
+            document.getElementById('progress-percent').innerText = percent.toFixed(8) + '%';
+            // Update times
+            document.getElementById('elapsed-time').innerText = Math.floor(elapsed / 60) + ':' + (elapsed % 60).toString().padStart(2, '0');
+            let remPercent = Math.max(0, 100 - percent);
+            let estRem = remPercent * total / 100;
+            document.getElementById('est-remaining').innerText = Math.floor(estRem / 60) + ':' + (Math.floor(estRem) % 60).toString().padStart(2, '0');
+            // Processing speed (fake, for demo)
+            let speed = (percent / elapsed) * 60;
+            document.getElementById('proc-speed').innerText = speed.toFixed(1) + "%/min";
+        }, 1000);
+    </script>
+</body>
+</html>
